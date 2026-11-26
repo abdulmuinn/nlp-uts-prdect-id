@@ -1,0 +1,9 @@
+{
+  "file": "data/raw/PRDECT-ID Dataset.csv",
+  "sha256": "1dfdde6bb169ad57aab4211ecf45a75a4111b774ab43932f6d39c349bfd92bde",
+  "bytes": 1262177,
+  "source_primary": "https://data.mendeley.com/datasets/574v66hf2v/1",
+  "source_selected": "https://www.kaggle.com/datasets/jocelyndumlao/prdect-id-indonesian-emotion-classification",
+  "checked": "2026-11-26",
+  "note": "Hash dari CSV unggahan, belum dibandingkan dengan file sumber primer."
+}
