@@ -1,6 +1,6 @@
 # Customer Emotion Classification — UTS NLP
 
-Proyek kelompok (4 anggota), Universitas Cakrawala. Kami ingin membandingkan TF-IDF + Logistic Regression dengan LSTM untuk mengklasifikasikan emosi pada ulasan produk berbahasa Indonesia. RNN tambahan dan IndoBERT untuk UAS masih berupa usulan.
+Kami disini membandingkan TF-IDF + Logistic Regression dengan LSTM untuk mengklasifikasikan emosi pada ulasan produk berbahasa Indonesia. RNN tambahan dan IndoBERT untuk UAS masih berupa usulan.
 
 ## Status
 Phase 3: audit data awal. Belum ada model yang dilatih, split final, atau hasil evaluasi. Persetujuan dosen diasumsikan untuk perencanaan; bukti resmi dan izin pengumpulan data dari platform asal belum terkonfirmasi. Jangan melanjutkan eksperimen nyata sebelum status tersebut jelas.
