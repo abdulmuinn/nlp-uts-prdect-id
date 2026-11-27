@@ -1,4 +1,4 @@
-# Customer Emotion Classification — UTS NLP
+# Customer Emotion Classification - UTS NLP
 
 Kami disini membandingkan TF-IDF + Logistic Regression dengan LSTM untuk mengklasifikasikan emosi pada ulasan produk berbahasa Indonesia. RNN tambahan dan IndoBERT untuk UAS masih berupa usulan.
 
@@ -18,7 +18,4 @@ Buka folder di VS Code atau editor pilihan. Unduh dataset dari sumber pada `refe
 CSV memiliki 5.400 baris dan 11 kolom. Ada 27 kelompok teks dengan label emosi berbeda setelah normalisasi ringan. Kolom Sentiment berkaitan langsung dengan kelompok emosi, sehingga tidak digunakan sebagai fitur. Near-duplicate diperiksa secara heuristik, bukan keputusan otomatis. Lihat notebook untuk bukti dan rencana tindak lanjut.
 
 ## Git dan kolaborasi
-Repository lokal sudah diinisialisasi pada branch main dengan commit awal yang dibuat oleh asisten sebagai scaffold, bukan kontribusi mahasiswa. Atur identitas Git masing-masing sebelum commit pekerjaan. Buat repository private kosong di GitHub, tambahkan remote origin, lalu push main. Undang anggota sebagai kolaborator. Jangan unggah dataset mentah, data pribadi, atau token. Nama akhir mengikuti format dosen: NLP_UTS_KELOMPOK-XX_PRDECT-ID (nomor belum diberikan).
-
-## Pembagian tugas sementara
-Anggota 1: data dan EDA; Anggota 2: baseline; Anggota 3: LSTM; Anggota 4: evaluasi, attention dan demo. Semua anggota ikut dokumentasi dan presentasi. Catat kontribusi aktual di `contribution/LOG.md`.
+Repository lokal sudah diinisialisasi pada branch main dengan commit awal. Atur identitas Git masing-masing sebelum commit pekerjaan. Buat repository private kosong di GitHub, tambahkan remote origin, lalu push main. 
