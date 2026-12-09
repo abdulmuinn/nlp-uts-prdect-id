@@ -13,3 +13,8 @@ __pycache__/
 .env.*
 *.pyc
 .DS_Store
+
+# Snapshot environment non-sensitif dan dokumen lokal
+!/models/environment_snapshot.txt
+/reports/
+~$*

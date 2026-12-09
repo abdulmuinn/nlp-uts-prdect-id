@@ -6,7 +6,7 @@ Proyek ini membandingkan TF-IDF + Logistic Regression, Recurrent Neural Network 
 
 ## Status proyek
 
-Implementasi utama UTS selesai, mulai dari eksplorasi data hingga evaluasi akhir, analisis kesalahan, perhitungan manual attention, dan demo inferensi lokal. Hasil eksperimen telah dibekukan; tidak ada tuning berdasarkan test set. Penyelesaian administrasi, peninjauan kontribusi anggota, dan pemeriksaan akhir pengumpulan dilakukan secara terpisah. IndoBERT hanya merupakan rencana pengembangan UAS, bukan model yang sudah dilatih dalam proyek ini.
+Implementasi utama UTS selesai dan rangkaian notebook 01–09 telah dijalankan pada laptop kelompok menggunakan CPU, mulai dari eksplorasi data hingga evaluasi akhir, analisis kesalahan, perhitungan manual attention, dan demo inferensi lokal. Hasil eksperimen telah dibekukan; tidak ada tuning berdasarkan test set. Penyelesaian administrasi, peninjauan kontribusi anggota, dan pemeriksaan akhir pengumpulan dilakukan secara terpisah. IndoBERT hanya merupakan rencana pengembangan UAS, bukan model yang sudah dilatih dalam proyek ini.
 
 ## Dataset dan tujuan
 
@@ -43,41 +43,51 @@ Kolom Sentiment, rating, dan metadata produk tidak digunakan sebagai input model
 | RNN | Unidirectional, 1 layer, 531.461 parameter |
 | LSTM | Unidirectional, 1 layer, 630.533 parameter |
 
-RNN dan LSTM memakai vocabulary train sebanyak 3.889 token termasuk PAD dan UNK, minimum frekuensi 2, panjang maksimum 64, embedding dan hidden dimension 128, batch size 32, dropout 0,3, Adam (learning rate 0,001), CrossEntropyLoss, gradient clipping, maksimal 20 epoch dan early stopping dengan patience 4. Keduanya berhenti pada epoch 13 dan checkpoint terbaik berdasarkan validation macro-F1 berasal dari epoch 9. Perbandingan ini merupakan perbandingan pipeline, bukan isolasi pengaruh arsitektur saja.
+RNN dan LSTM memakai vocabulary train sebanyak 3.889 token termasuk PAD dan UNK, minimum frekuensi 2, panjang maksimum 64, embedding dan hidden dimension 128, batch size 32, dropout 0,3, Adam (learning rate 0,001), CrossEntropyLoss, gradient clipping, maksimal 20 epoch dan early stopping dengan patience 4. Pada reproduksi CPU, keduanya mencapai epoch terbaik pada epoch 20 dari 20 (durasi training tercatat RNN 40,60 detik dan LSTM 56,58 detik). Pada eksperimen GPU historis, keduanya berhenti pada epoch 13 dengan checkpoint terbaik epoch 9. Perbandingan ini merupakan perbandingan pipeline, bukan isolasi pengaruh arsitektur saja.
 
 ## Hasil eksperimen
 
-### Validation set (789 ulasan)
+### Validation set CPU aktif (789 ulasan)
 
 | Model | Accuracy | Macro-F1 |
 |---|---:|---:|
 | Majority Dummy | 33,33% | 10,00% |
-| TF-IDF Unigram + LR | **59,95%** | 52,46% |
+| TF-IDF Unigram + LR | 59,95% | 52,46% |
 | TF-IDF Unigram + Bigram + LR | 58,81% | 48,66% |
-| RNN | 53,36% | 47,36% |
-| LSTM | 57,79% | **52,55%** |
+| RNN | 53,99% | 48,51% |
+| LSTM | **60,84%** | **56,48%** |
 
-### Evaluasi final test set (790 ulasan)
+### Evaluasi final test set CPU aktif (790 ulasan)
 
 | Model | Accuracy | Macro-F1 | Weighted-F1 |
 |---|---:|---:|---:|
 | TF-IDF Unigram + LR | **60,13%** | **54,07%** | **58,56%** |
-| RNN | 49,24% | 43,70% | 48,95% |
-| LSTM | 55,82% | 50,44% | 55,44% |
+| RNN | 49,49% | 43,90% | 49,44% |
+| LSTM | 57,09% | 52,69% | 56,96% |
 
-LSTM dipilih sebelum test karena macro-F1 validation tertinggi, hanya 0,09 poin persentase di atas TF-IDF. Pada test set, TF-IDF memperoleh skor tertinggi di ketiga metrik. Hasil ini tidak digunakan untuk mengganti checkpoint atau melakukan tuning ulang.
+LSTM dipilih sebelum test karena macro-F1 validation tertinggi, 4,02 poin persentase di atas TF-IDF. Pada test set, TF-IDF memperoleh skor tertinggi di ketiga metrik. Hasil ini tidak digunakan untuk mengganti checkpoint atau melakukan tuning ulang.
 
 | Emosi | F1 TF-IDF | F1 RNN | F1 LSTM |
 |---|---:|---:|---:|
-| Anger | 40,27% | 23,83% | 33,51% |
-| Fear | 45,88% | 29,20% | 37,74% |
-| Happy | 76,01% | 69,34% | 75,32% |
-| Love | 49,20% | 46,74% | 50,59% |
-| Sadness | 58,98% | 49,38% | 55,03% |
+| Anger | 40,27% | 22,56% | 33,92% |
+| Fear | 45,88% | 34,33% | 48,34% |
+| Happy | 76,01% | 72,28% | 74,09% |
+| Love | 49,20% | 45,42% | 53,97% |
+| Sadness | 58,98% | 44,90% | 53,11% |
+
+### Ketidakpastian dan eksperimen pendukung
+Paired cluster bootstrap 5.000 replikasi (779 grup test, seed 42) menghasilkan selisih Macro-F1 TF-IDF–LSTM +1,38 pp (CI 95% −2,47 hingga +5,44 pp), sehingga keunggulan belum meyakinkan. TF-IDF–RNN +10,17 pp (5,69 hingga 14,61) dan LSTM–RNN +8,79 pp (4,57 hingga 12,84). Interval bersyarat pada checkpoint/split, bukan variasi training. Eksperimen validation tambahan: LR balanced 58,08% vs baseline 52,46%; LSTM pilot tanpa dropout 45,83% vs pilot referensi 43,26%. Tidak ada perubahan model utama.
+
+### Arsip GPU historis (bukan CPU aktif)
+| Model | Val. Macro-F1 | Test Accuracy | Test Macro-F1 | Test Weighted-F1 |
+|---|---:|---:|---:|---:|
+| TF-IDF (CPU) | 52,46% | 60,13% | 54,07% | 58,56% |
+| RNN (GPU) | 47,36% | 49,24% | 43,70% | 48,95% |
+| LSTM (GPU) | 52,55% | 55,82% | 50,44% | 55,44% |
 
 ### Error analysis dan keterbatasan
 
-Audit diagnostik mencakup 10 kesalahan LSTM (dua contoh per kelas), dengan prediksi TF-IDF dan RNN sebagai pembanding. Kategorisasi awal mencatat 3 emosi mirip, 2 slang/typo, 2 label meragukan, 2 emosi campuran, dan 1 konteks kurang. Catatan telah lolos validasi format; interpretasi dan privasi tetap perlu ditinjau anggota. Sampel tersebut tidak mewakili prevalensi kesalahan seluruh test set dan tidak digunakan untuk mengubah label atau model.
+Audit diagnostik mencakup 10 kesalahan LSTM (dua contoh per kelas), dengan prediksi TF-IDF dan RNN sebagai pembanding. Usulan anotasi berbantuan AI mencatat 2 emosi mirip, 2 label meragukan, 2 konteks kurang, serta masing-masing 1 negasi, slang/typo, tidak jelas dan lainnya (sarkasme). Catatan lolos validasi format 10/10; interpretasi dan privasi tetap perlu ditinjau anggota. LSTM salah pada 339 ulasan, 270 di antaranya (79,65%) dalam valensi sama; Sadness→Fear merupakan arah kesalahan menonjol (60 contoh). Sampel tersebut tidak mewakili prevalensi kesalahan seluruh test set dan tidak digunakan untuk mengubah label atau model.
 
 Learning curve menunjukkan indikasi overfitting pada RNN dan LSTM. OOV token pada validation sebesar 17,68% (train 11,74%). Hasil berasal dari satu pembagian data dan satu seed; perbedaan CPU/GPU dan versi library dapat memengaruhi hasil. Skor probabilitas demo belum dikalibrasi. Model masih terbatas untuk ulasan ambigu dan emosi yang berdekatan.
 
@@ -95,31 +105,16 @@ python -m pip install -r requirements.txt
 
 Jika repository bersifat private, pastikan akun GitHub sudah diberi akses. Gunakan Python 3.13.9 untuk mendekati environment eksperimen. Bila sudah memiliki clone dan `.venv`, tidak perlu membuatnya ulang.
 
-### 2. Instal PyTorch (pilih salah satu)
-
-CPU — untuk perangkat tanpa GPU NVIDIA:
+### 2. Instal PyTorch CPU-only
 
 ```bat
 python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
-```
-
-GPU NVIDIA — CUDA 12.6, dengan driver yang kompatibel:
-
-```bat
-python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu126
-```
-
-PyTorch dipasang terpisah agar satu `requirements.txt` dapat dipakai oleh anggota dengan perangkat berbeda. Perintah di atas mengikuti konfigurasi proyek Windows; untuk platform lain sesuaikan dengan distribusi resmi [PyTorch](https://pytorch.org/).
-
-Verifikasi environment dan daftarkan kernel:
-
-```bat
-python -c "import sys, torch, sklearn; print(sys.executable); print(torch.__version__); print(sklearn.__version__); print('CUDA:', torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
+python -c "import sys, torch, sklearn; print(sys.executable); print(torch.__version__); print(sklearn.__version__); print('Device:', torch.rand(2,3).device); print('CUDA:', torch.cuda.is_available())"
 python -m pip check
 python -m ipykernel install --user --name prdect-nlp --display-name "Python (PRDECT NLP)"
 ```
 
-Buka folder proyek di VS Code dan pilih kernel `Python (PRDECT NLP)` atau interpreter `.venv` yang sama. Notebook memilih CUDA bila tersedia dan CPU jika tidak.
+Output yang diharapkan: PyTorch 2.11.0+cpu, Device: cpu, CUDA: False. Jika varian CUDA sudah terpasang dan kernel ditutup, uninstall torch dahulu dengan `python -m pip uninstall torch` lalu instal paket CPU di atas. Pilih kernel `.venv` atau `Python (PRDECT NLP)` pada VS Code, kemudian restart kernel. Notebook memakai CPU secara eksplisit. Tidak perlu menonaktifkan Smart App Control.
 
 ### 3. Siapkan dataset
 
@@ -139,7 +134,7 @@ Unduh dataset dari sumber yang dicatat pada `references/DATASET.md`, ekstrak CSV
 | 08 | [Attention & Transformer](notebooks/08_attention_transformer.ipynb) | Perhitungan manual dan verifikasi NumPy |
 | 09 | [Live Model Demo](notebooks/09_live_model_demo.ipynb) | Inferensi tiga model dan contoh diagnostik |
 
-Untuk reproduksi dari clone baru, jalankan notebook secara berurutan. Notebook 08 merupakan latihan mandiri tanpa checkpoint. Model 04 memiliki flag `DOSEN_MENYETUJUI`, `LEGALITAS_DAN_PRIVASI_DITINJAU`, dan `CLEANING_DAN_SPLIT_DISEPAKATI`; pastikan kondisi tersebut benar-benar terpenuhi sebelum mengaktifkannya. Untuk notebook 06, `EVALUASI_FINAL = True` hanya setelah konfigurasi final disepakati. Notebook 07 memerlukan pengisian manual empat kolom audit pada `models/evaluation/error_review_lstm.csv`; catatan asli perlu ditransfer secara privat atau ditinjau ulang, bukan dibuat otomatis oleh notebook.
+Untuk reproduksi dari clone baru, jalankan notebook secara berurutan. Notebook 08 merupakan latihan mandiri tanpa checkpoint. Model 04 memiliki flag `DOSEN_MENYETUJUI`, `LEGALITAS_DAN_PRIVASI_DITINJAU`, dan `CLEANING_DAN_SPLIT_DISEPAKATI`; pastikan kondisi tersebut benar-benar terpenuhi sebelum mengaktifkannya. Untuk notebook 06, `EVALUASI_FINAL = True` hanya setelah konfigurasi final disepakati. Notebook 07 memerlukan pengisian manual empat kolom audit pada folder run `models/academic_upgrade/phase07/<evaluation_id>/error_review_lstm.csv`; catatan asli perlu ditransfer secara privat atau ditinjau ulang, bukan dibuat otomatis oleh notebook.
 
 Jika artefak hasil eksperimen asli sudah tersedia, tidak perlu menjalankan ulang training. Pertahankan salinan artefak dan metadata asli. Jika mereproduksi dari awal, gunakan clone atau folder kerja terpisah agar hasil baru tidak menimpa hasil UTS yang telah dibekukan. Notebook evaluasi/demo memeriksa hash dan konsistensi prediksi; bila pemeriksaan gagal, telusuri perbedaan lingkungan atau artefak, jangan menonaktifkan pemeriksaan.
 
@@ -147,25 +142,23 @@ Jika artefak hasil eksperimen asli sudah tersedia, tidak perlu menjalankan ulang
 
 Jalankan notebook 09 setelah artefak dari notebook 04–06 tersedia. Ubah `ULASAN` pada bagian input teks baru, kemudian jalankan cell tersebut. Untuk contoh test yang sudah dipilih, gunakan `PILIHAN = 'Mudah'`, `'Sulit'`, atau `'Kesalahan'`. Default `TAMPILKAN_TEKS_TEST = False` menjaga teks ulasan tidak tampil dalam output yang dibagikan. Jika ditampilkan secara lokal, tinjau privasi terlebih dahulu.
 
-Contoh input ilustratif: "Barangnya bagus, tetapi saya takut cepat rusak." Pada demo yang telah dijalankan, ketiga model memilih Happy (TF-IDF 69,51%, RNN 89,31%, LSTM 98,96%). Input tersebut tidak memiliki label acuan; skor tinggi tidak menjamin prediksi benar.
+Contoh input ilustratif: "Barangnya bagus, tetapi saya takut cepat rusak." Pada demo yang telah dijalankan, ketiga model memilih Happy (TF-IDF 69,51%, RNN 96,11%, LSTM 99,71%). Input tersebut tidak memiliki label acuan; skor tinggi tidak menjamin prediksi benar.
 
-## Environment eksperimen asli
-
+## Environment reproduksi CPU aktif
 | Komponen | Versi/perangkat |
 |---|---|
 | Python | 3.13.9 |
 | scikit-learn | 1.8.0 |
-| PyTorch | 2.11.0+cu126 |
-| GPU sequence model | NVIDIA GeForce RTX 3060 Laptop GPU |
-| TF-IDF | CPU |
+| PyTorch | 2.11.0+cpu |
+| Perangkat | CPU |
 | Seed | 42 |
 
-Versi library utama lainnya tercatat pada `requirements.txt`. `ipykernel` belum dipin, dan dependency transitif belum dikunci sepenuhnya. Untuk audit lingkungan, simpan keluaran `python -m pip freeze` secara lokal; jangan menjanjikan hasil bit-identik lintas perangkat. Jalur CPU didukung kode tetapi belum diverifikasi menggunakan seluruh artefak asli pada laptop anggota tanpa GPU.
+Arsip eksperimen GPU menggunakan PyTorch 2.11.0+cu126 dan NVIDIA RTX 3060 Laptop GPU. Audit 9 Desember 2026 mencocokkan hash artefak, manifest, split dan metrik dari hasil laptop; pemeriksaan tidak melatih ulang checkpoint. Versi utama tercatat di `requirements.txt` dan snapshot CPU yang benar di `models/environment_snapshot.txt`. Setelah verifikasi kernel, perbarui snapshot dengan `python -m pip freeze > models\environment_snapshot.txt` jika environment berubah; jangan memakai snapshot CUDA lama. Dependency transitif belum terkunci sepenuhnya. Hasil lintas perangkat tidak dijamin bit-identik.
 
 ### Troubleshooting
 
 - `ModuleNotFoundError: torch`: pastikan kernel dan terminal menunjuk ke `.venv`, lalu instal PyTorch yang sesuai.
-- `CUDA: False`: gunakan CPU atau periksa driver NVIDIA dan varian PyTorch. CPU bukan kondisi error bila memang tidak memiliki GPU kompatibel.
+- `CUDA: False`: ini normal dan diharapkan pada proyek CPU-only.
 - `WinError 4551`: Windows Code Integrity dapat memblokir DLL PyTorch, seperti `c10.dll`. Gunakan paket resmi, periksa log Code Integrity dan kebijakan Windows Security. WSL2 dapat dipertimbangkan sebagai alternatif. Jangan menonaktifkan proteksi Windows sebagai syarat umum proyek; pada perangkat terkelola, hubungi administrator.
 - Ketidaksesuaian hash atau prediksi: periksa dataset, checkpoint, vocabulary, manifest, versi library dan perangkat. Jangan memaksa evaluasi dengan file yang berbeda.
 
@@ -191,7 +184,7 @@ nlp-uts-prdect-id/
 └── requirements.txt
 ```
 
-Data mentah, data olahan, checkpoint dan CSV audit tidak diunggah ke GitHub. Jangan menggunakan `git add -f` untuk melewati `.gitignore`. Model Joblib hanya boleh dimuat dari hasil training lokal atau sumber yang dipercaya karena pemuatan dapat menjalankan kode. Sebelum commit notebook, hapus output yang berisi teks ulasan atau informasi pribadi.
+Data mentah, data olahan, checkpoint dan CSV audit tidak diunggah ke GitHub. Jangan menggunakan `git add -f` untuk melewati `.gitignore`. Model Joblib hanya boleh dimuat dari hasil training lokal atau sumber yang dipercaya karena pemuatan dapat menjalankan kode. Sebelum commit notebook, tinjau output dan hapus yang memuat teks ulasan atau informasi pribadi. Jangan unggah laporan lokal atau file temporer Office. File yang sudah tracked tidak menjadi untracked hanya karena pengaturan .gitignore.
 
 ## Kolaborasi kelompok
 
